@@ -14,3 +14,5 @@ xcuserdata/
 
 # Packaged artifacts
 dist/
+# build logs from the old MakeiOSDeploy.sh (logs now go to ~/.claude/scripts/logs/ios)
+build_log.txt
