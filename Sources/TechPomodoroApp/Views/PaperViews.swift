@@ -223,10 +223,13 @@ struct PaperTabView: View {
                                     actionTitle: "Save",
                                     onCancel: { editing = nil }
                                 ) { form in
+                                    // Times go along only when changed: they replace a tracked sitting's
+                                    // stretches with one, which would count its pauses as paper time.
+                                    let retimed = (sitting.manual || sitting.fromCalendar) && form.retimed
                                     controller.editPaperSitting(
                                         sitting.id, className: form.className, kind: form.kind, note: form.note,
-                                        start: sitting.manual || sitting.fromCalendar ? form.span.start : nil,
-                                        end: sitting.manual || sitting.fromCalendar ? form.span.end : nil
+                                        start: retimed ? form.start : nil,
+                                        end: retimed ? form.end : nil
                                     )
                                     editing = nil
                                 }
@@ -294,28 +297,32 @@ struct SittingFormValue {
     var kind: PaperKind
     var note: String
     var start: Date
-    /// A time of day; the sitting ends on the start's day, or the next if this is earlier.
-    var endTime: Date
+    var end: Date
+    /// The times the form opened with.
+    private let opened: [Date]
+    var retimed: Bool { [start, end] != opened }
 
     static func blank(className: String, now: Date = Date()) -> SittingFormValue {
         let start = Calendar.current.date(byAdding: .minute, value: -30, to: now) ?? now
-        return SittingFormValue(className: className, kind: .read, note: "", start: start, endTime: now)
+        return SittingFormValue(className: className, kind: .read, note: "", start: start, end: now)
     }
 
-    init(className: String, kind: PaperKind, note: String, start: Date, endTime: Date) {
+    init(className: String, kind: PaperKind, note: String, start: Date, end: Date) {
         self.className = className
         self.kind = kind
         self.note = note
         self.start = start
-        self.endTime = endTime
+        self.end = end
+        self.opened = [start, end]
     }
 
     init(_ sitting: PaperSittingView) {
-        self.init(className: sitting.className, kind: sitting.kind, note: sitting.note ?? "", start: sitting.start, endTime: sitting.end)
+        self.init(className: sitting.className, kind: sitting.kind, note: sitting.note ?? "", start: sitting.start, end: sitting.end)
     }
 
     var tag: PaperTag { PaperTag(className: className, kind: kind, note: note) }
-    var span: DateInterval { ManualSitting.span(start: start, endTimeOf: endTime) }
+    /// Empty while the end is not after the start; the form does not save that.
+    var span: DateInterval { DateInterval(start: start, end: max(start, end)) }
 }
 
 struct SittingForm: View {
@@ -365,9 +372,18 @@ struct SittingForm: View {
             if timesEditable {
                 DatePicker("Start", selection: $value.start, displayedComponents: [.date, .hourAndMinute])
                     .datePickerStyle(.stepperField)
-                DatePicker("End", selection: $value.endTime, displayedComponents: [.hourAndMinute])
+                    .onChange(of: value.start) { old, new in
+                        value.end = ManualSitting.end(value.end, movingStartFrom: old, to: new)
+                    }
+                DatePicker("End", selection: $value.end, displayedComponents: [.date, .hourAndMinute])
                     .datePickerStyle(.stepperField)
-                Text("\(PaperHistory.durationText(Int(value.span.duration))) — an end before the start means past midnight.")
+                Text(value.span.duration > 0 ? PaperHistory.durationText(Int(value.span.duration)) : "The end must be after the start.")
+                    .font(.caption2)
+                    .foregroundStyle(value.span.duration > 0 ? Color.tpDimmed : Color.tpAlert)
+            } else {
+                LabeledContent("Start", value: value.start.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent("End", value: value.end.formatted(date: .abbreviated, time: .shortened))
+                Text("A timed sitting keeps the times the timer measured.")
                     .font(.caption2)
                     .foregroundStyle(Color.tpDimmed)
             }

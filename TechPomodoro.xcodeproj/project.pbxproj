@@ -51,6 +51,7 @@
 		AC85DE91C2437E9152DAE742 /* AlertsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAAB838AD94B4697D9DA9B35 /* AlertsSettings.swift */; };
 		ADDFE8DD5A92A9500039CC21 /* PomodoroIntentHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9D397DFD4C276E4B4FF7D7 /* PomodoroIntentHandler.swift */; };
 		B1280D5A2174FB339EB14840 /* PomodoroIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7417BBA9CB4B582241FE0916 /* PomodoroIntents.swift */; };
+		B2A87380E00B0E8F87E9E67D /* TechPomodoroControl in Frameworks */ = {isa = PBXBuildFile; productRef = 6B0469615402F5B57F3BBC39 /* TechPomodoroControl */; };
 		B4E3A570E5F6F7F1C7E7F473 /* PaperAndAnalyticsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ED874C5C055B83058ABAB2A /* PaperAndAnalyticsSettings.swift */; };
 		BC85B7157458156E0D6D5AC2 /* TechPomodoroAPNs in Frameworks */ = {isa = PBXBuildFile; productRef = 136B2498A88186DB3768114A /* TechPomodoroAPNs */; };
 		C2341FB09D3F0D501793DC56 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DB8A3F61740B3266A489D6D /* SettingsWindow.swift */; };
@@ -158,6 +159,7 @@
 				3812ECEBD1F0EF3B1F1E8F1B /* TechPomodoroCore in Frameworks */,
 				A6E6261F11DF22D35EE160C3 /* TechPomodoroSync in Frameworks */,
 				BC85B7157458156E0D6D5AC2 /* TechPomodoroAPNs in Frameworks */,
+				B2A87380E00B0E8F87E9E67D /* TechPomodoroControl in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -399,6 +401,7 @@
 				4A50958B477135E0CF03A5E0 /* TechPomodoroCore */,
 				C7396FF21AA9F9EC61254E4E /* TechPomodoroSync */,
 				136B2498A88186DB3768114A /* TechPomodoroAPNs */,
+				6B0469615402F5B57F3BBC39 /* TechPomodoroControl */,
 			);
 			productName = TechPomodoro;
 			productReference = F3224FC4AE4B9A3751AA49F7 /* TechPomodoro.app */;
@@ -686,7 +689,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.31;
+				MARKETING_VERSION = 1.0.32;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -799,7 +802,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.31;
+				MARKETING_VERSION = 1.0.32;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -898,6 +901,10 @@
 		4A50958B477135E0CF03A5E0 /* TechPomodoroCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TechPomodoroCore;
+		};
+		6B0469615402F5B57F3BBC39 /* TechPomodoroControl */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TechPomodoroControl;
 		};
 		C7396FF21AA9F9EC61254E4E /* TechPomodoroSync */ = {
 			isa = XCSwiftPackageProductDependency;

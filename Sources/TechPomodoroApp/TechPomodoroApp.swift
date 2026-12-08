@@ -61,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         controller.observeWorkspace()
         controller.startSync()
         controller.startDocumentSensor()
+        controller.startControlServer()
         // Once at launch; afterwards on every change to the paper history, debounced.
         controller.publishPaper()
     }

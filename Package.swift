@@ -17,6 +17,8 @@ let package = Package(
         .library(name: "TechPomodoroSync", targets: ["TechPomodoroSync"]),
         // APNs signing, Keychain storage and the HTTP client the Mac pushes Live Activities with.
         .library(name: "TechPomodoroAPNs", targets: ["TechPomodoroAPNs"]),
+        // The local socket the Stream Deck plugin talks to (macOS only).
+        .library(name: "TechPomodoroControl", targets: ["TechPomodoroControl"]),
         // The OS shell (AppKit status item + SwiftUI popover). Not part of the headless gate.
         .executable(name: "TechPomodoroApp", targets: ["TechPomodoroApp"])
     ],
@@ -47,10 +49,19 @@ let package = Package(
             ]
         ),
 
+        // MARK: - Stream Deck control socket — a library so the tests can reach it
+        .target(
+            name: "TechPomodoroControl",
+            dependencies: ["TechPomodoroCore"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ]
+        ),
+
         // MARK: - OS shell
         .executableTarget(
             name: "TechPomodoroApp",
-            dependencies: ["TechPomodoroCore", "TechPomodoroSync", "TechPomodoroAPNs"],
+            dependencies: ["TechPomodoroCore", "TechPomodoroSync", "TechPomodoroAPNs", "TechPomodoroControl"],
             resources: [
                 .process("Resources")
             ],
@@ -77,6 +88,13 @@ let package = Package(
         .testTarget(
             name: "TechPomodoroAPNsTests",
             dependencies: ["TechPomodoroCore", "TechPomodoroAPNs"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ]
+        ),
+        .testTarget(
+            name: "TechPomodoroControlTests",
+            dependencies: ["TechPomodoroCore", "TechPomodoroControl"],
             swiftSettings: [
                 .swiftLanguageMode(.v6)
             ]

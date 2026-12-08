@@ -520,14 +520,10 @@ struct PaperCorrectionTests {
         #expect(throws: (any Error).self) { try IntervalRecord.fromSyncPayload(c.syncPayload()) }
     }
 
-    @Test("A past sitting adds paper time but never reps or work time; an end before the start runs past midnight")
+    @Test("A past sitting adds paper time but never reps or work time")
     func manualSitting() {
         let start = at(60 * 13)  // 22:00
-        let endTime = at(14 * 60 + 30) // 23:30 the same day
-        let span = ManualSitting.span(start: start, endTimeOf: endTime, calendar: Fixture.calendar)
-        #expect(span.duration == 90 * 60)
-        let overnight = ManualSitting.span(start: start, endTimeOf: at(16 * 60), calendar: Fixture.calendar) // 01:00 → next day
-        #expect(overnight.duration == 3 * 3600)
+        let span = DateInterval(start: start, end: at(14 * 60 + 30)) // 23:30 the same day
 
         let record = ManualSitting.record(tag: econ, span: span)
         #expect(record.isManual && !record.completed && record.focus == nil)
@@ -535,6 +531,26 @@ struct PaperCorrectionTests {
         let window = AnalyticsAggregator.window(records: [record], now: at(60 * 14 + 40), calendar: Fixture.calendar, days: 1)
         #expect(window.workSeconds == 0 && window.reps == 0)
         #expect(PaperHistory.totals(records: [record], corrections: [], now: at(60 * 14 + 40), calendar: Fixture.calendar, days: 1).first?.seconds == 5400)
+    }
+
+    @Test("Moving the start to another day carries the end along; changing its time leaves the end")
+    func endFollowsStartDay() {
+        let day = 24 * 60.0
+        #expect(ManualSitting.end(at(30), movingStartFrom: at(0), to: at(-2 * day), calendar: Fixture.calendar) == at(30 - 2 * day))
+        #expect(ManualSitting.end(at(30), movingStartFrom: at(0), to: at(10), calendar: Fixture.calendar) == at(30))
+        // A sitting that runs past midnight stays overnight.
+        #expect(ManualSitting.end(at(16 * 60), movingStartFrom: at(14 * 60), to: at(14 * 60 + day), calendar: Fixture.calendar) == at(16 * 60 + day))
+    }
+
+    @Test("A note-only correction keeps a tracked sitting's pauses out of its time")
+    func noteKeepsStretches() throws {
+        var watch = PaperStopwatch(tag: data, startedAt: at(0))
+        watch.pause(at: at(10))
+        watch.resume(at: at(40))
+        let record = try #require(watch.record(at: at(50)))
+        let fix = PaperCorrection(targetID: record.id, modifiedAt: at(60), note: "ch. 5")
+        let fixed = PaperHistory.sittings(records: [record], corrections: [fix])[0]
+        #expect(fixed.seconds == 20 * 60 && fixed.note == "ch. 5")
     }
 
     @Test("A manual sitting's times can be corrected; a timed sitting's cannot")

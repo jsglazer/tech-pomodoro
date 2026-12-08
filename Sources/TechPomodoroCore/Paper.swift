@@ -320,12 +320,11 @@ public enum ManualSitting {
         return DateInterval(start: start, end: max(start, end))
     }
 
-    /// `end` taken as a time of day on `start`'s day (the sheet's default), rolled past midnight if
-    /// it falls before `start`.
-    public static func span(start: Date, endTimeOf endTime: Date, calendar: Calendar = .current) -> DateInterval {
-        let parts = calendar.dateComponents([.hour, .minute], from: endTime)
-        let sameDay = calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0, second: 0, of: start) ?? endTime
-        return span(start: start, end: sameDay, calendar: calendar)
+    /// The end once the start has moved from `old` to `new`: it moves by the same number of days, so
+    /// picking another start date carries the end along. A change of time alone leaves it.
+    public static func end(_ end: Date, movingStartFrom old: Date, to new: Date, calendar: Calendar = .current) -> Date {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: old), to: calendar.startOfDay(for: new)).day ?? 0
+        return days == 0 ? end : calendar.date(byAdding: .day, value: days, to: end) ?? end
     }
 
     /// The Work record for a past sitting: paper set, never completed (so never a rep), no focus,

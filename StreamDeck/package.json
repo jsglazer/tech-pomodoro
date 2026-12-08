@@ -1,0 +1,21 @@
+{
+  "name": "tech-pomodoro-streamdeck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "validate": "streamdeck validate com.jsglazer.tech-pomodoro.sdPlugin",
+    "pack": "npm run build && streamdeck pack com.jsglazer.tech-pomodoro.sdPlugin --output ../dist --force"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.6",
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
+import TechPomodoroControl
 import TechPomodoroCore
 import TechPomodoroSync
 
@@ -100,6 +101,9 @@ final class AppController: ObservableObject {
 
     /// Reports the front app's open documents to ActivityWatch; independent of the timer.
     private var documentSensor: DocumentSensorService?
+
+    /// The Stream Deck plugin's socket; nil until `startControlServer()`.
+    private var controlServer: ControlServer?
 
     init(
         dateProvider: DateProvider = .system,
@@ -586,7 +590,34 @@ final class AppController: ObservableObject {
         recomputeAnalytics(at: dateProvider.now())
     }
 
+    /// Serves the Stream Deck plugin for the life of the app. Without the socket only the plugin is lost.
+    func startControlServer() {
+        guard controlServer == nil, let history = try? FileIntervalStore.applicationSupportURL() else { return }
+        let folder = history.deletingLastPathComponent()
+        let server = ControlServer(path: folder.appendingPathComponent("control.sock").path) { [weak self] command in
+            self?.perform(command)
+        }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try server.start()
+            controlServer = server
+            refreshPresentation()
+        } catch {
+            NSLog("Stream Deck socket unavailable: \(error)")
+        }
+    }
+
+    /// Pauses or resumes whichever is in progress; does nothing if it is already so, or if nothing is.
+    private func perform(_ command: ControlCommand) {
+        if state.activity != .idle {
+            send(command == .pause ? .pause : .resume)
+        } else if let stopwatch, stopwatch.isRunning == (command == .pause) {
+            toggleStopwatchPause()
+        }
+    }
+
     private func refreshPresentation() {
+        controlServer?.publish(ControlStatus.make(state: state, stopwatch: stopwatch, phone: phoneDisplay?.state, at: now))
         if let stopwatch, state.activity == .idle {
             presenter?.apply(MenuBarFormatter.stopwatchPresentation(stopwatch, at: now, settings: settings))
             let text = "\(stopwatch.tag.label) · \(PaperStopwatch.elapsedText(stopwatch.seconds(at: now)))"

@@ -251,10 +251,13 @@ struct TodayScreen: View {
                 timesEditable: sitting.manual,
                 onDelete: { deleting = sitting }
             ) { value in
+                // Times go along only when changed: they replace a tracked sitting's stretches with
+                // one, which would count its pauses as paper time.
+                let retimed = sitting.manual && value.retimed
                 controller.editPaperSitting(
                     sitting.id, className: value.className, kind: value.kind, note: value.note,
-                    start: sitting.manual ? value.span.start : nil,
-                    end: sitting.manual ? value.span.end : nil
+                    start: retimed ? value.start : nil,
+                    end: retimed ? value.end : nil
                 )
             }
         }
@@ -282,28 +285,32 @@ struct SittingValue {
     var kind: PaperKind
     var note: String
     var start: Date
-    /// A time of day; the sitting ends on the start's day, or the next if this is earlier.
-    var endTime: Date
+    var end: Date
+    /// The times the form opened with.
+    private let opened: [Date]
+    var retimed: Bool { [start, end] != opened }
 
     static func blank(className: String, now: Date = Date()) -> SittingValue {
         let start = Calendar.current.date(byAdding: .minute, value: -30, to: now) ?? now
-        return SittingValue(className: className, kind: .read, note: "", start: start, endTime: now)
+        return SittingValue(className: className, kind: .read, note: "", start: start, end: now)
     }
 
-    init(className: String, kind: PaperKind, note: String, start: Date, endTime: Date) {
+    init(className: String, kind: PaperKind, note: String, start: Date, end: Date) {
         self.className = className
         self.kind = kind
         self.note = note
         self.start = start
-        self.endTime = endTime
+        self.end = end
+        self.opened = [start, end]
     }
 
     init(_ sitting: PaperSittingView) {
-        self.init(className: sitting.className, kind: sitting.kind, note: sitting.note ?? "", start: sitting.start, endTime: sitting.end)
+        self.init(className: sitting.className, kind: sitting.kind, note: sitting.note ?? "", start: sitting.start, end: sitting.end)
     }
 
     var tag: PaperTag { PaperTag(className: className, kind: kind, note: note) }
-    var span: DateInterval { ManualSitting.span(start: start, endTimeOf: endTime) }
+    /// Empty while the end is not after the start; the form does not save that.
+    var span: DateInterval { DateInterval(start: start, end: max(start, end)) }
 }
 
 private struct SittingSheet: View {
@@ -347,14 +354,19 @@ private struct SittingSheet: View {
                 if timesEditable {
                     Section {
                         DatePicker("Start", selection: $value.start)
-                        DatePicker("End", selection: $value.endTime, displayedComponents: .hourAndMinute)
+                            .onChange(of: value.start) { old, new in
+                                value.end = ManualSitting.end(value.end, movingStartFrom: old, to: new)
+                            }
+                        DatePicker("End", selection: $value.end)
                     } footer: {
-                        Text("\(PaperHistory.durationText(Int(value.span.duration))). The end is on the start's day; an end before the start means past midnight.")
+                        Text(value.span.duration > 0 ? PaperHistory.durationText(Int(value.span.duration)) : "The end must be after the start.")
                     }
                 } else {
                     Section {
+                        LabeledContent("Start", value: value.start.formatted(date: .abbreviated, time: .shortened))
+                        LabeledContent("End", value: value.end.formatted(date: .abbreviated, time: .shortened))
+                    } footer: {
                         Text("A timed sitting keeps the times the timer measured.")
-                            .foregroundStyle(Color.tpDimmed)
                     }
                 }
                 if let onDelete {

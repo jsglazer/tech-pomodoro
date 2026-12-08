@@ -15,7 +15,7 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.0.31"
+    MARKETING_VERSION: "1.0.32"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: "PWGXN26URQ"
     SWIFT_VERSION: "6.0"
@@ -38,6 +38,8 @@ targets:
         product: TechPomodoroSync
       - package: TechPomodoroCore
         product: TechPomodoroAPNs
+      - package: TechPomodoroCore
+        product: TechPomodoroControl
     entitlements:
       path: Sources/TechPomodoroApp/TechPomodoro.entitlements
       properties:

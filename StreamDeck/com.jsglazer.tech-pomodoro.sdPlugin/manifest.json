@@ -1,0 +1,87 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "TechPomodoro",
+	"Version": "1.0.32.0",
+	"Author": "Josh Glazer",
+	"Actions": [
+		{
+			"Name": "Pause",
+			"UUID": "com.jsglazer.tech-pomodoro.pause",
+			"Icon": "imgs/pause",
+			"Tooltip": "Pauses the timer, or the sitting being tracked.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/pause-key"
+				}
+			]
+		},
+		{
+			"Name": "Resume",
+			"UUID": "com.jsglazer.tech-pomodoro.resume",
+			"Icon": "imgs/resume",
+			"Tooltip": "Resumes the paused timer or sitting.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/resume-key"
+				}
+			]
+		},
+		{
+			"Name": "Minutes Remaining",
+			"UUID": "com.jsglazer.tech-pomodoro.remaining",
+			"Icon": "imgs/remaining",
+			"Tooltip": "Shows the minutes left in the timer.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/remaining-key"
+				}
+			]
+		},
+		{
+			"Name": "Sitting Minutes",
+			"UUID": "com.jsglazer.tech-pomodoro.sitting",
+			"Icon": "imgs/sitting",
+			"Tooltip": "Shows the total minutes of the sitting in progress.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/sitting-key"
+				}
+			]
+		}
+	],
+	"Category": "TechPomodoro",
+	"CategoryIcon": "imgs/category",
+	"CodePath": "bin/plugin.js",
+	"Description": "Pause and resume TechPomodoro, and see the minutes left in the timer and the total for the sitting.",
+	"Icon": "imgs/plugin",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "14"
+		}
+	],
+	"Nodejs": {
+		"Version": "24"
+	},
+	"UUID": "com.jsglazer.tech-pomodoro"
+}
