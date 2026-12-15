@@ -21,7 +21,7 @@ public struct FocusProject: Hashable, Codable, Sendable {
     public var areaName: String { Self.lastComponent(area) }
     public var taskName: String { Self.lastComponent(task) }
 
-    /// `RD - POGO 801 › Asgn03-TheoryHypotheses`, or just the area when the task is the area.
+    /// `RD-POGO-801 › Asgn03-TheoryHypotheses`, or just the area when the task is the area.
     public var displayName: String {
         task == area ? areaName : "\(areaName) › \(taskName)"
     }
@@ -454,9 +454,10 @@ public enum FocusTracker {
     }
 
     /// The paper tag names a class by its folder name; a focus area is a vault path. They match on the
-    /// area's last folder: area `Classes/2026-B/Data - POGO 511` ↔ class `Data - POGO 511`.
+    /// area's last folder: area `Classes/2026-B/Data-POGO-511` ↔ class `Data-POGO-511`.
     public static func areaMatches(_ project: FocusProject, className: String) -> Bool {
-        project.areaName.caseInsensitiveCompare(className.trimmingCharacters(in: .whitespaces)) == .orderedSame
+        PaperClassName.canonical(project.areaName)
+            .caseInsensitiveCompare(PaperClassName.canonical(className.trimmingCharacters(in: .whitespaces))) == .orderedSame
     }
 
     /// Splits `start...now` at every span edge and categorises each piece, merging neighbours that

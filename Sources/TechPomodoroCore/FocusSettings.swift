@@ -103,7 +103,7 @@ public struct FocusSettings: Codable, Sendable, Equatable {
 /// `FocusSettings.migrationLevel` so each runs once. They only ever add; nothing the user set is
 /// removed or overwritten.
 public enum FocusMigrations {
-    /// 1 — `windows.cloud.microsoft` (GMU's Mason Labs virtual desktop, used for Data - POGO 511)
+    /// 1 — `windows.cloud.microsoft` (GMU's Mason Labs virtual desktop, used for Data-POGO-511)
     ///     counts as an on-task site.
     /// 2 — ForkLift becomes a watched app of the document sensor, reporting its current folder.
     public static let latest = 2

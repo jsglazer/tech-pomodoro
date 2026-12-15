@@ -211,7 +211,9 @@ public struct PomodoroSettings: Codable, Sendable, Equatable {
             cloudSyncEnabled: try value(.cloudSyncEnabled, d.cloudSyncEnabled),
             mirrorEnabled: try value(.mirrorEnabled, d.mirrorEnabled),
             // Missing means "written before paper time existed": the migration fills the list.
-            paperClasses: try value(.paperClasses, []),
+            // Names from before 2026-12-15 read under the current spelling, without duplicates.
+            paperClasses: try value(.paperClasses, [String]()).map(PaperClassName.canonical)
+                .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } },
             paperMigrationLevel: try value(.paperMigrationLevel, 0),
             paperPublishEnabled: try value(.paperPublishEnabled, d.paperPublishEnabled),
             paperLogPath: try value(.paperLogPath, d.paperLogPath),

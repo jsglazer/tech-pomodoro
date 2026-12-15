@@ -445,7 +445,7 @@ struct PaperClassesEditor: View {
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             InfoCaption(
-                "Use each class folder's name exactly, e.g. Data - POGO 511.",
+                "Use each class folder's name exactly, e.g. Data-POGO-511.",
                 detail: "The vault totals match paper time to classes by name. The list syncs to your other devices."
             )
         }
@@ -576,7 +576,7 @@ struct ClassMeetingsSection: View {
             }
             InfoCaption(
                 "Adds each class's meetings to its total, as Class.",
-                detail: "An event counts for the class whose course code is in its title — \"Data Analysis POGO 511\" counts for Data - POGO 511. All-day, cancelled, declined and future events are skipped; a class in progress counts up to now. Delete a meeting in the sittings list for a class you skipped, or edit its times if you left early. A paper sitting of the same class during a meeting counts once, as Class."
+                detail: "An event counts for the class whose course code is in its title — \"Data Analysis POGO 511\" counts for Data-POGO-511. All-day, cancelled, declined and future events are skipped; a class in progress counts up to now. Delete a meeting in the sittings list for a class you skipped, or edit its times if you left early. A paper sitting of the same class during a meeting counts once, as Class."
             )
         }
     }

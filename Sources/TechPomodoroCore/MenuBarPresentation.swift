@@ -152,7 +152,7 @@ public enum MenuBarFormatter {
         minutesText(remaining) + phaseLetter(for: state)
     }
 
-    /// `Paper · Data - POGO 511 · Read` during tagged Work, else the phase title.
+    /// `Paper · Data-POGO-511 · Read` during tagged Work, else the phase title.
     public static func phaseTitle(for state: PomodoroState) -> String {
         if state.phase == .work, let tag = state.paperTag { return "Paper · \(tag.label)" }
         return state.phase.title

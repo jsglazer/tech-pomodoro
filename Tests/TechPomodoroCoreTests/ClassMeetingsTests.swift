@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TechPomodoroCore
 
-private let classes = ["Data - POGO 511", "Econ - PUBP 720", "RD - POGO 801"]
+private let classes = ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"]
 private let t0 = Date(timeIntervalSince1970: 1_794_000_000)
 
 private func at(_ minutes: Double) -> Date { t0.addingTimeInterval(minutes * 60) }
@@ -31,25 +31,25 @@ private func sitting(_ className: String, _ kind: PaperKind, from: Double, to: D
 struct ClassMeetingsTests {
 
     @Test func courseCodeIsTheTrailingLettersAndNumber() {
-        #expect(ClassMeetings.courseCode(of: "Data - POGO 511")! == ("POGO", "511"))
+        #expect(ClassMeetings.courseCode(of: "Data-POGO-511")! == ("POGO", "511"))
         #expect(ClassMeetings.courseCode(of: "Econ - PUBP720")! == ("PUBP", "720"))
         #expect(ClassMeetings.courseCode(of: "Reading group") == nil)
     }
 
     @Test func titlesMatchWithAnySpacingAndCase() {
-        #expect(ClassMeetings.title("Data Analysis POGO 511", matches: "Data - POGO 511"))
-        #expect(ClassMeetings.title("pogo511 lecture", matches: "Data - POGO 511"))
-        #expect(ClassMeetings.title("POGO  511", matches: "Data - POGO 511"))
-        #expect(!ClassMeetings.title("POGO 5110", matches: "Data - POGO 511"))
-        #expect(!ClassMeetings.title("XPOGO 511", matches: "Data - POGO 511"))
-        #expect(!ClassMeetings.title("POGO 801", matches: "Data - POGO 511"))
+        #expect(ClassMeetings.title("Data Analysis POGO 511", matches: "Data-POGO-511"))
+        #expect(ClassMeetings.title("pogo511 lecture", matches: "Data-POGO-511"))
+        #expect(ClassMeetings.title("POGO  511", matches: "Data-POGO-511"))
+        #expect(!ClassMeetings.title("POGO 5110", matches: "Data-POGO-511"))
+        #expect(!ClassMeetings.title("XPOGO 511", matches: "Data-POGO-511"))
+        #expect(!ClassMeetings.title("POGO 801", matches: "Data-POGO-511"))
     }
 
     @Test func aMatchedPastMeetingCountsAsClass() throws {
         let result = ClassMeetings.meetings(events: [event()], classes: classes, corrections: [], now: at(300))
         let meeting = try #require(result.meetings.first)
         #expect(result.meetings.count == 1)
-        #expect(meeting.className == "Data - POGO 511")
+        #expect(meeting.className == "Data-POGO-511")
         #expect(meeting.kind == .classMeeting)
         #expect(meeting.kind.title == "Class")
         #expect(meeting.fromCalendar)
@@ -100,21 +100,21 @@ struct ClassMeetingsTests {
     @Test func aTimeEditShortensTheMeetingAndClassKindEditsAreIgnored() throws {
         let id = ClassMeetings.meetingID(externalID: "evt-1", occurrenceStart: at(0))
         let leftEarly = PaperCorrection(
-            targetID: id, modifiedAt: at(200), className: "Econ - PUBP 720", kind: .read, note: "left at break", end: at(90)
+            targetID: id, modifiedAt: at(200), className: "Econ-PUBP-720", kind: .read, note: "left at break", end: at(90)
         )
         let result = ClassMeetings.meetings(events: [event()], classes: classes, corrections: [leftEarly], now: at(300))
         let meeting = try #require(result.meetings.first)
         #expect(meeting.seconds == 90 * 60)
-        #expect(meeting.className == "Data - POGO 511")
+        #expect(meeting.className == "Data-POGO-511")
         #expect(meeting.kind == .classMeeting)
         #expect(meeting.note == "left at break")
     }
 
     @Test func sameClassOverlapCountsOnceAsClass() throws {
-        let meeting = sitting("Data - POGO 511", .classMeeting, from: 0, to: 160)
-        let notes = sitting("Data - POGO 511", .write, from: 140, to: 200)
-        let inside = sitting("Data - POGO 511", .read, from: 10, to: 40)
-        let other = sitting("RD - POGO 801", .read, from: 100, to: 130)
+        let meeting = sitting("Data-POGO-511", .classMeeting, from: 0, to: 160)
+        let notes = sitting("Data-POGO-511", .write, from: 140, to: 200)
+        let inside = sitting("Data-POGO-511", .read, from: 10, to: 40)
+        let other = sitting("RD-POGO-801", .read, from: 100, to: 130)
         let all = ClassMeetings.combined(sittings: [notes, inside, other], meetings: [PaperSittingView(
             id: meeting.id, className: meeting.className, kind: .classMeeting, note: nil, spans: meeting.spans,
             manual: false, seconds: meeting.seconds, fromCalendar: true
@@ -135,10 +135,10 @@ struct ClassMeetingsTests {
 
     @Test func publishingCarriesKindClassAndSource() throws {
         let meeting = PaperSittingView(
-            id: UUID(), className: "Data - POGO 511", kind: .classMeeting, note: nil,
+            id: UUID(), className: "Data-POGO-511", kind: .classMeeting, note: nil,
             spans: [DateInterval(start: at(0), end: at(160))], manual: false, seconds: 9600, fromCalendar: true
         )
-        let paper = sitting("RD - POGO 801", .read, from: 200, to: 230)
+        let paper = sitting("RD-POGO-801", .read, from: 200, to: 230)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "America/New_York")!
         let file = PaperPublishing.vaultFile([meeting, paper], generated: at(300), calendar: calendar)
@@ -160,10 +160,10 @@ struct ClassMeetingsTests {
 
     @Test func totalsOverSittingsIncludeMeetings() {
         let meeting = PaperSittingView(
-            id: UUID(), className: "Data - POGO 511", kind: .classMeeting, note: nil,
+            id: UUID(), className: "Data-POGO-511", kind: .classMeeting, note: nil,
             spans: [DateInterval(start: at(0), end: at(160))], manual: false, seconds: 9600, fromCalendar: true
         )
-        let paper = sitting("Data - POGO 511", .read, from: 200, to: 230)
+        let paper = sitting("Data-POGO-511", .read, from: 200, to: 230)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let totals = PaperHistory.totals(sittings: [meeting, paper], now: at(300), calendar: calendar, days: 3)

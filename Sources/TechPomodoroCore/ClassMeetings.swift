@@ -60,10 +60,10 @@ public enum ClassMeetings {
         }
     }
 
-    /// The course code at the end of a class name: `Data - POGO 511` → (`POGO`, `511`). Nil when the
+    /// The course code at the end of a class name: `Data-POGO-511` → (`POGO`, `511`). Nil when the
     /// name does not end in letters followed by a number.
     public static func courseCode(of className: String) -> (letters: String, number: String)? {
-        let pattern = #"([A-Za-z]{2,8})\s*(\d{2,5})\s*$"#
+        let pattern = #"([A-Za-z]{2,8})[\s-]*(\d{2,5})\s*$"#
         guard let regex = try? NSRegularExpression(pattern: pattern),
               let match = regex.firstMatch(in: className, range: NSRange(className.startIndex..., in: className)),
               let letters = Range(match.range(at: 1), in: className),
@@ -73,11 +73,11 @@ public enum ClassMeetings {
     }
 
     /// True when the title contains the class's course code as a whole word, case-insensitive and
-    /// with or without the space: `POGO 511`, `pogo511` — but not `POGO 5110`.
+    /// with a space, a hyphen or neither: `POGO 511`, `POGO-511`, `pogo511` — but not `POGO 5110`.
     public static func title(_ title: String, matches className: String) -> Bool {
         guard let code = courseCode(of: className) else { return false }
         let pattern = #"(?<![A-Za-z0-9])"# + NSRegularExpression.escapedPattern(for: code.letters)
-            + #"\s*"# + NSRegularExpression.escapedPattern(for: code.number) + #"(?![0-9])"#
+            + #"[\s-]*"# + NSRegularExpression.escapedPattern(for: code.number) + #"(?![0-9])"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return false }
         return regex.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil
     }

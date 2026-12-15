@@ -37,7 +37,7 @@ public struct MirrorContent: Codable, Hashable, Sendable {
     public var paperClass: String?
     public var paperKind: String?
 
-    /// `Data - POGO 511 · Read` while the Work is paper time; nil in the rest phases.
+    /// `Data-POGO-511 · Read` while the Work is paper time; nil in the rest phases.
     public var paperLine: String? {
         guard let paperClass, phaseTitle == Phase.work.title else { return nil }
         return paperKind.map { "\(paperClass) · \($0)" } ?? paperClass

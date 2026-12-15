@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import TechPomodoroCore
 
-private let data = PaperTag(className: "Data - POGO 511", kind: .read)
-private let econ = PaperTag(className: "Econ - PUBP 720", kind: .write)
+private let data = PaperTag(className: "Data-POGO-511", kind: .read)
+private let econ = PaperTag(className: "Econ-PUBP-720", kind: .write)
 
 private func at(_ minutes: Double, _ seconds: Double = 0) -> Date { Fixture.start.plus(minutes: minutes, seconds: seconds) }
 
@@ -42,7 +42,7 @@ struct PaperTagTests {
         #expect(state.phase == .work)
         let work = records.filter { $0.kind == .work }
         #expect(work.count == 3)
-        #expect(work.allSatisfy { $0.paper?.className == "Data - POGO 511" && $0.paper?.kind == .read })
+        #expect(work.allSatisfy { $0.paper?.className == "Data-POGO-511" && $0.paper?.kind == .read })
         #expect(work.allSatisfy { $0.completed && $0.elapsedSeconds == 25 * 60 && spanSeconds($0) == 25 * 60 })
         // Rests and the cycle marker never carry paper.
         #expect(records.filter { $0.kind != .work }.allSatisfy { $0.paper == nil })
@@ -80,7 +80,7 @@ struct PaperTagTests {
             #expect(state.paperTag == nil, "Stop clears the tag")
             let work = records.filter { $0.kind == .work }
             #expect(work.count == 1)
-            #expect(work.first?.paper?.className == "Data - POGO 511", "\(behavior)")
+            #expect(work.first?.paper?.className == "Data-POGO-511", "\(behavior)")
             #expect(spanSeconds(work[0]) == work[0].elapsedSeconds, "\(behavior)")
         }
     }
@@ -110,7 +110,7 @@ struct PaperTagTests {
         let work = records.filter { $0.kind == .work }
         #expect(work.count == 2)
         #expect(work[0].paper == nil)
-        #expect(work[1].paper?.className == "Econ - PUBP 720")
+        #expect(work[1].paper?.className == "Econ-PUBP-720")
         #expect(work[1].completed)
     }
 
@@ -145,7 +145,7 @@ struct PaperSplitTests {
         #expect(work[0].completed == false)
         #expect(work[0].elapsedSeconds == 10 * 60)
         #expect(work[0].startedAt == at(0))
-        #expect(work[1].paper?.className == "Data - POGO 511")
+        #expect(work[1].paper?.className == "Data-POGO-511")
         #expect(work[1].completed)
         #expect(work[1].elapsedSeconds == 15 * 60)
         #expect(work[1].startedAt == at(10))
@@ -227,9 +227,9 @@ struct PaperSplitTests {
 @Suite("Paper: focus while tagged")
 struct PaperFocusTests {
     let settings = FocusSettings()
-    let dataNote = "/Classes/2026-B/Data - POGO 511/Inventory/OLS.md"
-    let dataAssign = "/Classes/2026-B/Data - POGO 511/Assign/Asgn02/Draft.md"
-    let econNote = "/Classes/2026-B/Econ - PUBP 720/Inventory/2.4 Elasticities.md"
+    let dataNote = "/Classes/2026-B/Data-POGO-511/Inventory/OLS.md"
+    let dataAssign = "/Classes/2026-B/Data-POGO-511/Assign/Asgn02/Draft.md"
+    let econNote = "/Classes/2026-B/Econ-PUBP-720/Inventory/2.4 Elasticities.md"
 
     private func s(_ x: Double) -> Date { Fixture.start.plus(seconds: x) }
 
@@ -241,9 +241,9 @@ struct PaperFocusTests {
             windows: [WindowSpan(start: s(0), end: s(600), app: "Obsidian", title: "")],
             notes: [NoteSpan(start: s(0), end: s(300), file: econNote), NoteSpan(start: s(300), end: s(600), file: dataAssign)]
         )
-        let snapshot = FocusTracker.snapshot(activity: activity, from: s(0), to: s(600), settings: task, paperClass: "Data - POGO 511")
+        let snapshot = FocusTracker.snapshot(activity: activity, from: s(0), to: s(600), settings: task, paperClass: "Data-POGO-511")
         #expect(snapshot.anchorIsLocked)
-        #expect(snapshot.anchor?.area == "Classes/2026-B/Data - POGO 511")
+        #expect(snapshot.anchor?.area == "Classes/2026-B/Data-POGO-511")
         // Typing in the class's own notes — any task — is on task; the other class was drift.
         #expect(snapshot.offAnchorSeconds == 0)
         #expect(snapshot.anchorSeconds(level: .task) == 300)
@@ -257,7 +257,7 @@ struct PaperFocusTests {
             notes: [NoteSpan(start: s(0), end: s(60), file: dataNote), NoteSpan(start: s(60), end: s(400), file: econNote)],
             away: [AwaySpan(start: s(400), end: s(1200))]
         )
-        let other = FocusTracker.snapshot(activity: activity, from: s(0), to: s(300), settings: settings, paperClass: "Data - POGO 511")
+        let other = FocusTracker.snapshot(activity: activity, from: s(0), to: s(300), settings: settings, paperClass: "Data-POGO-511")
         #expect(other.offAnchorSeconds == 0)
         #expect(!other.isDrifting)
         #expect(other.anchorSeconds(level: settings.driftLevel) == 60)
@@ -267,7 +267,7 @@ struct PaperFocusTests {
             notes: [NoteSpan(start: s(0), end: s(30), file: dataNote)],
             away: [AwaySpan(start: s(30), end: s(1500))]
         )
-        let away = FocusTracker.snapshot(activity: reading, from: s(0), to: s(1500), settings: settings, paperClass: "Data - POGO 511")
+        let away = FocusTracker.snapshot(activity: reading, from: s(0), to: s(1500), settings: settings, paperClass: "Data-POGO-511")
         #expect(away.offAnchorSeconds == 0)
         #expect(!away.isDrifting)
         #expect(away.summary(level: settings.driftLevel, driftAlerts: 0).paperOverlapSeconds == 30)
@@ -275,8 +275,8 @@ struct PaperFocusTests {
 
     @Test("With nothing of the class on screen yet the anchor is the bare class name; untagged Work has no overlap field")
     func bareAnchorAndNoOverlapWhenUntagged() {
-        let empty = FocusTracker.snapshot(activity: FocusActivity(), from: s(0), to: s(60), settings: settings, paperClass: "RD - POGO 801")
-        #expect(empty.anchor?.area == "RD - POGO 801")
+        let empty = FocusTracker.snapshot(activity: FocusActivity(), from: s(0), to: s(60), settings: settings, paperClass: "RD-POGO-801")
+        #expect(empty.anchor?.area == "RD-POGO-801")
         let untagged = FocusTracker.snapshot(activity: FocusActivity(), from: s(0), to: s(60), settings: settings)
         #expect(untagged.summary(level: .area, driftAlerts: 0).paperOverlapSeconds == nil)
     }
@@ -319,8 +319,8 @@ struct PaperCodingTests {
         var settings = Fixture.settings()
         var state = PomodoroState(settings: settings).applying([(.setPaperTag(data), at(0)), (.start, at(0))])
         #expect(MenuBarFormatter.presentation(for: state, at: at(1)).text == "24P")
-        #expect(MenuBarFormatter.hoverText(for: state, at: at(12, 57)) == "Paper · Data - POGO 511 · Read 12:03")
-        #expect(MenuBarFormatter.hoverInfo(for: state, at: at(1)).title == "Paper · Data - POGO 511 · Read")
+        #expect(MenuBarFormatter.hoverText(for: state, at: at(12, 57)) == "Paper · Data-POGO-511 · Read 12:03")
+        #expect(MenuBarFormatter.hoverInfo(for: state, at: at(1)).title == "Paper · Data-POGO-511 · Read")
 
         settings.menuBarMode = .clockIcon
         state = PomodoroReducer.reduce(state, .settingsChanged(settings), at(1))
@@ -337,9 +337,9 @@ struct PaperCodingTests {
     func mirror() throws {
         let state = PomodoroState(settings: Fixture.settings()).applying([(.setPaperTag(data), at(0)), (.start, at(0))])
         let content = try #require(MirrorContentBuilder.content(for: state, at: at(1)))
-        #expect(content.paperClass == "Data - POGO 511")
+        #expect(content.paperClass == "Data-POGO-511")
         #expect(content.paperKind == "Read")
-        #expect(content.paperLine == "Data - POGO 511 · Read")
+        #expect(content.paperLine == "Data-POGO-511 · Read")
 
         var old = content
         old.paperClass = nil
@@ -358,8 +358,8 @@ struct PaperCodingTests {
         let defaults = try #require(UserDefaults(suiteName: "paper-tag-\(UUID().uuidString)"))
         let store = UserDefaultsPaperTagStore(defaults: defaults)
         #expect(store.load() == nil)
-        store.save(PaperTag(className: "Data - POGO 511", kind: .practice, note: "  set 3 "))
-        #expect(store.load() == PaperTag(className: "Data - POGO 511", kind: .practice, note: "set 3"))
+        store.save(PaperTag(className: "Data-POGO-511", kind: .practice, note: "  set 3 "))
+        #expect(store.load() == PaperTag(className: "Data-POGO-511", kind: .practice, note: "set 3"))
         store.save(nil)
         #expect(store.load() == nil)
     }
@@ -375,7 +375,7 @@ struct PaperSettingsTests {
         #expect(decoded.paperClasses.isEmpty)
         #expect(decoded.paperMigrationLevel == 0)
         let migrated = try #require(PaperMigrations.migrate(decoded))
-        #expect(migrated.paperClasses == ["Data - POGO 511", "Econ - PUBP 720", "RD - POGO 801"])
+        #expect(migrated.paperClasses == ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"])
         #expect(PaperMigrations.migrate(migrated) == nil)
 
         // A user's own list is kept, and the defaults are only added once.
@@ -409,7 +409,7 @@ struct PaperPublishingTests {
 
     private func sittings() -> [PaperSittingView] {
         let (_, records) = run(PomodoroState(settings: Fixture.settings()), [
-            (.setPaperTag(PaperTag(className: "Data - POGO 511", kind: .read, note: "ch 4")), at(0)),
+            (.setPaperTag(PaperTag(className: "Data-POGO-511", kind: .read, note: "ch 4")), at(0)),
             (.start, at(0)),
             (.pause, at(10)),
             (.resume, at(13)),
@@ -425,7 +425,7 @@ struct PaperPublishingTests {
         #expect(events.count == 3)
         #expect(events.map(\.timestamp) == ["2026-03-10T09:00:00Z", "2026-03-10T09:13:00Z", "2026-03-10T09:20:00Z"])
         #expect(events.map(\.duration) == [600, 420, 480])
-        #expect(events[0].data.class == "Data - POGO 511")
+        #expect(events[0].data.class == "Data-POGO-511")
         #expect(events[0].data.kind == "Read")
         #expect(events[0].data.note == "ch 4")
         #expect(events[0].data.record_id == events[1].data.record_id)
@@ -443,7 +443,7 @@ struct PaperPublishingTests {
         #expect(file.sittings.count == 2)
         let first = file.sittings[0]
         #expect(first.date == "2026-03-10")
-        #expect(first.class == "Data - POGO 511")
+        #expect(first.class == "Data-POGO-511")
         #expect(first.kind == "Read")
         #expect(first.start == "04:00")
         #expect(first.end == "04:20")
@@ -478,14 +478,14 @@ struct PaperCorrectionTests {
 
     @Test("Concurrent edits fold oldest first: the later edit of each field wins")
     func concurrentEdits() {
-        let a = PaperCorrection(targetID: target.id, modifiedAt: at(30), className: "Econ - PUBP 720", note: "from Mac")
+        let a = PaperCorrection(targetID: target.id, modifiedAt: at(30), className: "Econ-PUBP-720", note: "from Mac")
         let b = PaperCorrection(targetID: target.id, modifiedAt: at(31), kind: .watch, note: "from iPhone")
         // Merged in either order, the same result.
         let ab = PaperHistory.mergeCorrections(local: [a], remote: [b], now: at(40), calendar: Fixture.calendar)
         let ba = PaperHistory.mergeCorrections(local: [b], remote: [a], now: at(40), calendar: Fixture.calendar)
         #expect(ab == ba)
         let sitting = PaperHistory.sittings(records: [target], corrections: ab)[0]
-        #expect(sitting.className == "Econ - PUBP 720")
+        #expect(sitting.className == "Econ-PUBP-720")
         #expect(sitting.kind == .watch)
         #expect(sitting.note == "from iPhone")
         #expect(sitting.seconds == 1500, "A timed sitting keeps its measured time")
@@ -494,7 +494,7 @@ struct PaperCorrectionTests {
     @Test("A deletion is final: an edit made after it does not bring the sitting back")
     func deleteThenEdit() {
         let delete = PaperCorrection(targetID: target.id, modifiedAt: at(30), deleted: true)
-        let edit = PaperCorrection(targetID: target.id, modifiedAt: at(35), className: "RD - POGO 801")
+        let edit = PaperCorrection(targetID: target.id, modifiedAt: at(35), className: "RD-POGO-801")
         #expect(PaperHistory.sittings(records: [target], corrections: [delete, edit]).isEmpty)
         #expect(PaperHistory.apply([edit, delete], to: [target]).isEmpty)
         // Other records are untouched.
@@ -572,5 +572,36 @@ struct PaperCorrectionTests {
         let third = ManualSitting.record(tag: econ, span: DateInterval(start: at(60), end: at(85)))
         let totals = PaperHistory.totals(records: [target, second, third], corrections: [], now: at(90), calendar: Fixture.calendar, days: 1)
         #expect(PaperHistory.lineText(totals) == "Data 50m · Econ 25m")
+    }
+}
+
+@Suite("Paper: class names from before 2026-12-15")
+struct PaperClassNameTests {
+
+    @Test("Only the old spelling of a course name changes")
+    func canonical() {
+        #expect(PaperClassName.canonical("Data - POGO 511") == "Data-POGO-511")
+        #expect(PaperClassName.canonical("Data-POGO-511") == "Data-POGO-511")
+        #expect(PaperClassName.canonical("Stats - X") == "Stats - X")
+        #expect(PaperClassName.canonical("Math Camp") == "Math Camp")
+        #expect(PaperTag.shortClass("Data-POGO-511") == "Data")
+        #expect(PaperTag.shortClass("Co-op") == "Co-op")
+    }
+
+    @Test("Stored sittings, tags and settings read under the current spelling")
+    func decoding() throws {
+        let tag = try JSONDecoder().decode(PaperTag.self, from: Data(#"{"className":"RD - POGO 801","kind":"read"}"#.utf8))
+        #expect(tag.className == "RD-POGO-801")
+        let sitting = try JSONDecoder().decode(PaperSitting.self, from: Data(#"{"className":"Econ - PUBP 720","kind":"read","spans":[]}"#.utf8))
+        #expect(sitting.className == "Econ-PUBP-720")
+        let settings = try JSONDecoder().decode(PomodoroSettings.self, from: Data(#"{"paperClasses":["Data - POGO 511","Data-POGO-511","Math Camp"],"paperMigrationLevel":1}"#.utf8))
+        #expect(settings.paperClasses == ["Data-POGO-511", "Math Camp"])
+    }
+
+    @Test("Calendar titles match the hyphenated class name")
+    func meetings() {
+        #expect(ClassMeetings.title("POGO 511 lecture", matches: "Data-POGO-511"))
+        #expect(ClassMeetings.title("Data-POGO-511", matches: "Data-POGO-511"))
+        #expect(!ClassMeetings.title("POGO 5110", matches: "Data-POGO-511"))
     }
 }

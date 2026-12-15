@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import TechPomodoroCore
 
-private let assignment = "/Classes/2026-B/RD - POGO 801/Assign/Asgn03-TheoryHypotheses/TheoryHypo.md"
-private let inventory = "/Classes/2026-B/Econ - PUBP 720/Inventory/2.4 Elasticities.md"
-private let pogoInventory = "/Classes/2026-B/RD - POGO 801/Inventory/Validity.md"
+private let assignment = "/Classes/2026-B/RD-POGO-801/Assign/Asgn03-TheoryHypotheses/TheoryHypo.md"
+private let inventory = "/Classes/2026-B/Econ-PUBP-720/Inventory/2.4 Elasticities.md"
+private let pogoInventory = "/Classes/2026-B/RD-POGO-801/Inventory/Validity.md"
 
 private func at(_ seconds: Double) -> Date { Fixture.start.plus(seconds: seconds) }
 
@@ -23,23 +23,23 @@ struct FocusRuleTests {
     @Test("An assignment note maps to its class and its assignment folder")
     func assignmentFolder() {
         let p = FocusRules.project(forFile: assignment, settings: settings)
-        #expect(p.area == "Classes/2026-B/RD - POGO 801")
-        #expect(p.task == "Classes/2026-B/RD - POGO 801/Assign/Asgn03-TheoryHypotheses")
-        #expect(p.displayName == "RD - POGO 801 › Asgn03-TheoryHypotheses")
+        #expect(p.area == "Classes/2026-B/RD-POGO-801")
+        #expect(p.task == "Classes/2026-B/RD-POGO-801/Assign/Asgn03-TheoryHypotheses")
+        #expect(p.displayName == "RD-POGO-801 › Asgn03-TheoryHypotheses")
     }
 
     @Test("An Inventory note's task is the Inventory folder")
     func inventoryFolder() {
         let p = FocusRules.project(forFile: inventory, settings: settings)
-        #expect(p.task == "Classes/2026-B/Econ - PUBP 720/Inventory")
+        #expect(p.task == "Classes/2026-B/Econ-PUBP-720/Inventory")
         #expect(p.taskName == "Inventory")
     }
 
     @Test("A note directly in the class folder has the class as its task")
     func noteInClassRoot() {
-        let p = FocusRules.project(forFile: "/Classes/2026-B/Econ - PUBP 720/Syllabus.md", settings: settings)
+        let p = FocusRules.project(forFile: "/Classes/2026-B/Econ-PUBP-720/Syllabus.md", settings: settings)
         #expect(p.task == p.area)
-        #expect(p.displayName == "Econ - PUBP 720")
+        #expect(p.displayName == "Econ-PUBP-720")
     }
 
     @Test("A note outside every rule falls back to its top-level folder")
@@ -59,7 +59,7 @@ struct FocusRuleTests {
     @Test("At class level a project's task collapses to its area")
     func areaLevel() {
         let p = FocusRules.project(forFile: assignment, settings: settings).at(.area)
-        #expect(p.task == "Classes/2026-B/RD - POGO 801")
+        #expect(p.task == "Classes/2026-B/RD-POGO-801")
     }
 }
 

@@ -39,18 +39,37 @@ public enum PaperKind: String, Codable, Sendable, CaseIterable, Identifiable {
     }
 }
 
+/// Class names are the class folder names, `Data-POGO-511`. Until 2026-12-15 they were spelled
+/// `Data - POGO 511`; history, corrections, tags and settings written then (or by a device still on an
+/// older build) are read under the current spelling.
+public enum PaperClassName {
+    /// `Data - POGO 511` → `Data-POGO-511`; any other name is returned unchanged.
+    public static func canonical(_ name: String) -> String {
+        name.replacingOccurrences(
+            of: #"^\s*(\w+) - ([A-Za-z]+) (\d+)\s*$"#, with: "$1-$2-$3", options: .regularExpression
+        )
+    }
+}
+
 /// The paper tag set on the timer. Per device runtime state, never a synced setting.
 public struct PaperTag: Codable, Sendable, Equatable, Hashable {
-    /// The class folder name exactly, e.g. `Data - POGO 511`.
+    /// The class folder name exactly, e.g. `Data-POGO-511`.
     public var className: String
     public var kind: PaperKind
     public var note: String?
 
     public init(className: String, kind: PaperKind = .read, note: String? = nil) {
-        self.className = className
+        self.className = PaperClassName.canonical(className)
         self.kind = kind
         let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.note = (trimmed?.isEmpty ?? true) ? nil : trimmed
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        className = PaperClassName.canonical(try c.decode(String.self, forKey: .className))
+        kind = try c.decode(PaperKind.self, forKey: .kind)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
     }
 
     /// The class and kind — what a record is filed under. A tag that differs only in its note is the
@@ -60,15 +79,15 @@ public struct PaperTag: Codable, Sendable, Equatable, Hashable {
         return className == other.className && kind == other.kind
     }
 
-    /// `Data - POGO 511 · Read`.
+    /// `Data-POGO-511 · Read`.
     public var label: String { "\(className) · \(kind.title)" }
 
     /// `Data · Read` — the class's first word, for tight spaces (the end-of-Work dialog line).
     public var shortLabel: String { "\(PaperTag.shortClass(className)) · \(kind.title)" }
 
-    /// `Data - POGO 511` → `Data`; a name with no ` - ` is kept whole.
+    /// `Data-POGO-511` → `Data`; a name with neither a course code nor a ` - ` is kept whole.
     public static func shortClass(_ name: String) -> String {
-        guard let range = name.range(of: " - ") else { return name }
+        guard let range = name.range(of: #"-[A-Za-z]+-\d+$"#, options: .regularExpression) ?? name.range(of: " - ") else { return name }
         let head = name[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
         return head.isEmpty ? name : head
     }
@@ -84,10 +103,18 @@ public struct PaperSitting: Codable, Sendable, Equatable, Hashable {
     public var spans: [DateInterval]
 
     public init(className: String, kind: PaperKind, note: String? = nil, spans: [DateInterval]) {
-        self.className = className
+        self.className = PaperClassName.canonical(className)
         self.kind = kind
         self.note = note
         self.spans = spans
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        className = PaperClassName.canonical(try c.decode(String.self, forKey: .className))
+        kind = try c.decode(PaperKind.self, forKey: .kind)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
+        spans = try c.decode([DateInterval].self, forKey: .spans)
     }
 
     public init(tag: PaperTag, spans: [DateInterval]) {
@@ -192,7 +219,7 @@ public enum PaperHistory {
             if ordered.contains(where: \.deleted) { return nil }
             var record = record
             for fix in ordered {
-                if let name = fix.className?.trimmingCharacters(in: .whitespaces), !name.isEmpty { paper.className = name }
+                if let name = fix.className?.trimmingCharacters(in: .whitespaces), !name.isEmpty { paper.className = PaperClassName.canonical(name) }
                 if let kind = fix.kind { paper.kind = kind }
                 if let note = fix.note {
                     let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -348,7 +375,7 @@ public enum ManualSitting {
 public enum PaperDefaults {
     /// The class folders of term 2026-B. The names must match the folders exactly: the vault totals
     /// match on them.
-    public static let classes = ["Data - POGO 511", "Econ - PUBP 720", "RD - POGO 801"]
+    public static let classes = ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"]
 }
 
 // MARK: - Stores

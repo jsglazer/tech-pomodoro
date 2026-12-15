@@ -442,7 +442,7 @@ struct PaperClassesSection: View {
                     .font(.caption)
             }
         } footer: {
-            Text("Use each class folder's name exactly (e.g. Data - POGO 511): the vault totals match paper time to classes by that name. Synced to your other devices.")
+            Text("Use each class folder's name exactly (e.g. Data-POGO-511): the vault totals match paper time to classes by that name. Synced to your other devices.")
         }
     }
 

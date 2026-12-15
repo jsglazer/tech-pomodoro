@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Control: what the Stream Deck sees")
 struct ControlTests {
-    let tag = PaperTag(className: "Data - POGO 511", kind: .read, note: nil)
+    let tag = PaperTag(className: "Data-POGO-511", kind: .read, note: nil)
 
     private func at(_ minutes: Double) -> Date { Fixture.start.plus(minutes: minutes) }
     private func make(_ state: PomodoroState, _ watch: PaperStopwatch? = nil, phone: PomodoroState? = nil, at now: Date) -> ControlStatus {

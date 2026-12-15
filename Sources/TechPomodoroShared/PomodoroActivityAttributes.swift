@@ -47,7 +47,7 @@ struct PomodoroActivityAttributes: ActivityAttributes {
         var paperClass: String?
         var paperKind: String?
 
-        /// `Data - POGO 511 · Read`, or nil outside paper Work.
+        /// `Data-POGO-511 · Read`, or nil outside paper Work.
         var paperLine: String? {
             guard let paperClass, phaseTitle == "Work" else { return nil }
             return paperKind.map { "\(paperClass) · \($0)" } ?? paperClass

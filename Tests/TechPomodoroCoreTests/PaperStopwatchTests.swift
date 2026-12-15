@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Paper: the stopwatch")
 struct PaperStopwatchTests {
-    let tag = PaperTag(className: "Data - POGO 511", kind: .read, note: "ch. 4")
+    let tag = PaperTag(className: "Data-POGO-511", kind: .read, note: "ch. 4")
 
     private func at(_ minutes: Double) -> Date { Fixture.start.plus(minutes: minutes) }
 
@@ -32,7 +32,7 @@ struct PaperStopwatchTests {
         #expect(record.focus == nil)
         #expect(record.startedAt == at(0))
         #expect(record.elapsedSeconds == 35 * 60)
-        #expect(record.paper?.className == "Data - POGO 511")
+        #expect(record.paper?.className == "Data-POGO-511")
         #expect(record.paper?.note == "ch. 4")
         #expect(record.paper?.spans.count == 2)
 
