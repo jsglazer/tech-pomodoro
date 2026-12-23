@@ -82,6 +82,22 @@ public enum ClassMeetings {
         return regex.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil
     }
 
+    /// The classes calendar events are matched against: the class list, plus classes that have logged
+    /// sittings but have left the list (last term's), so their meetings still count. A logged class
+    /// whose course code is also on the list is left out, as its events would match both names.
+    public static func matchable(classes: [String], logged: [String]) -> [String] {
+        func key(_ name: String) -> String? {
+            courseCode(of: name).map { "\($0.letters.uppercased()) \($0.number)" }
+        }
+        var names = classes
+        var codes = Set(classes.compactMap(key))
+        for name in Set(logged).sorted() {
+            guard let code = key(name), codes.insert(code).inserted else { continue }
+            names.append(name)
+        }
+        return names
+    }
+
     /// The deterministic id of one occurrence: a name-based (version 5 style) UUID of the event's
     /// external id and the occurrence's original start, so it is the same on every rebuild and Mac.
     public static func meetingID(externalID: String, occurrenceStart: Date) -> UUID {

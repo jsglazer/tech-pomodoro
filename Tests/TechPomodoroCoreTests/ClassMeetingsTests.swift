@@ -56,6 +56,19 @@ struct ClassMeetingsTests {
         #expect(meeting.seconds == 160 * 60)
     }
 
+    @Test func lastTermsMeetingsStillCountOnceTheirClassLeavesTheList() {
+        let names = ClassMeetings.matchable(classes: PaperDefaults.classes, logged: ["Data-POGO-511", "Data-POGO-511", "Reading group"])
+        #expect(names == PaperDefaults.classes + ["Data-POGO-511"])
+        let events = [event(id: "fall"), event("PUBP 804 Data", id: "spring"), event("PUBP-730", id: "process"), event("PUBP 805", id: "social")]
+        let result = ClassMeetings.meetings(events: events, classes: names, corrections: [], now: at(300))
+        #expect(Set(result.meetings.map(\.className)) == Set(names))
+        #expect(result.ambiguous == 0)
+    }
+
+    @Test func aRenamedClassIsNotMatchedTwice() {
+        #expect(ClassMeetings.matchable(classes: ["Stats-POGO-511"], logged: ["Data-POGO-511"]) == ["Stats-POGO-511"])
+    }
+
     @Test func noMatchAndTwoMatchesAreCountedNotUsed() {
         let events = [event("Dinner", id: "a"), event("POGO 511 vs POGO 801 review", id: "b"), event(id: "c")]
         let result = ClassMeetings.meetings(events: events, classes: classes, corrections: [], now: at(300))

@@ -368,23 +368,44 @@ struct PaperCodingTests {
 @Suite("Paper: settings")
 struct PaperSettingsTests {
 
-    @Test("Settings from before paper time migrate once to the three class folders")
+    @Test("Settings from before paper time migrate once to the current class folders")
     func migration() throws {
         let old = #"{"workMinutes":30}"#
         let decoded = try JSONDecoder().decode(PomodoroSettings.self, from: Data(old.utf8))
         #expect(decoded.paperClasses.isEmpty)
         #expect(decoded.paperMigrationLevel == 0)
         let migrated = try #require(PaperMigrations.migrate(decoded))
-        #expect(migrated.paperClasses == ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"])
+        #expect(migrated.paperClasses == ["Social-PUBP-805", "Data-PUBP-804", "Process-PUBP-730"])
         #expect(PaperMigrations.migrate(migrated) == nil)
 
         // A user's own list is kept, and the defaults are only added once.
         var mine = decoded
         mine.paperClasses = ["Stats - X"]
         let kept = try #require(PaperMigrations.migrate(mine))
-        #expect(kept.paperClasses.first == "Stats - X")
+        #expect(kept.paperClasses == PaperDefaults.classes + ["Stats - X"])
         #expect(PomodoroSettings().paperClasses == PaperDefaults.classes)
         #expect(PaperMigrations.migrate(PomodoroSettings()) == nil)
+    }
+
+    @Test("The 2027-A classes replace the 2026-B ones once, keeping classes the user added")
+    func newTerm() throws {
+        let json = #"{"paperClasses":["Data - POGO 511","Econ-PUBP-720","Math Camp","RD-POGO-801"],"paperMigrationLevel":1}"#
+        let fall = try JSONDecoder().decode(PomodoroSettings.self, from: Data(json.utf8))
+        var spring = try #require(PaperMigrations.migrate(fall))
+        #expect(spring.paperClasses == ["Social-PUBP-805", "Data-PUBP-804", "Process-PUBP-730", "Math Camp"])
+        #expect(spring.paperMigrationLevel == 2)
+
+        // A fall class added back by hand stays.
+        spring.paperClasses.append("RD-POGO-801")
+        #expect(PaperMigrations.migrate(spring) == nil)
+    }
+
+    @Test("The log path moves from last term's folder to this term's, and no other path changes")
+    func logPath() {
+        #expect(PaperMigrations.currentTermLogPath("/v/Classes/2026-B/Paper Log.json") == "/v/Classes/2027-A/Paper Log.json")
+        #expect(PaperMigrations.currentTermLogPath("/v/Classes/2027-A/Paper Log.json") == nil)
+        #expect(PaperMigrations.currentTermLogPath("/v/Elsewhere/Paper Log.json") == nil)
+        #expect(PaperMigrations.currentTermLogPath("") == nil)
     }
 
     @Test("The class list syncs; the publish switch and path stay on their own Mac")

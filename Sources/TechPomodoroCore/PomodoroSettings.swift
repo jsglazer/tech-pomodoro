@@ -225,20 +225,32 @@ public struct PomodoroSettings: Codable, Sendable, Equatable {
 
 /// One-time changes to the paper settings, tracked by `PomodoroSettings.paperMigrationLevel`.
 public enum PaperMigrations {
-    /// 1 — the class list starts as the 2026-B class folders.
-    public static let latest = 1
+    /// 1 — the class list started as the 2026-B class folders.
+    /// 2 — the 2027-A classes replace the 2026-B ones.
+    public static let latest = 2
 
-    /// The migrated settings, or nil when they are already up to date. Only ever adds.
+    /// The migrated settings, or nil when they are already up to date. The new term's classes go
+    /// first and last term's leave the list; any other class the user added stays. Sittings already
+    /// logged are untouched, and `ClassMeetings.matchable` keeps last term's meetings counting.
     public static func migrate(_ settings: PomodoroSettings) -> PomodoroSettings? {
         guard settings.paperMigrationLevel < latest else { return nil }
         var s = settings
-        if s.paperMigrationLevel < 1 {
-            for name in PaperDefaults.classes where !s.paperClasses.contains(name) {
-                s.paperClasses.append(name)
-            }
-        }
+        let replaced = PaperDefaults.classes + PaperDefaults.previousClasses
+        s.paperClasses = PaperDefaults.classes + s.paperClasses.filter { !replaced.contains($0) }
         s.paperMigrationLevel = latest
         return s
+    }
+
+    /// The log path's own level. The path is per device while `paperMigrationLevel` syncs, so each Mac
+    /// keeps this one itself: otherwise a device that migrated first would stop the Mac's path moving.
+    public static let latestLogPath = 2
+
+    /// `…/Classes/2026-B/Paper Log.json` → `…/Classes/2027-A/Paper Log.json`; nil for a path that is
+    /// not in last term's folder.
+    public static func currentTermLogPath(_ path: String) -> String? {
+        let old = "/Classes/\(PaperDefaults.previousTerm)/"
+        guard let range = path.range(of: old, options: .backwards) else { return nil }
+        return path.replacingCharacters(in: range, with: "/Classes/\(PaperDefaults.term)/")
     }
 }
 

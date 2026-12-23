@@ -373,9 +373,16 @@ public enum ManualSitting {
 // MARK: - Settings
 
 public enum PaperDefaults {
-    /// The class folders of term 2026-B. The names must match the folders exactly: the vault totals
-    /// match on them.
-    public static let classes = ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"]
+    /// The class folders of the current term, 2027-A. The names must match the folders exactly: the
+    /// vault totals match on them. For a new term, change `classes` and `term`, move the old values to
+    /// `previousClasses` and `previousTerm`, and raise `PaperMigrations.latest` and
+    /// `PaperMigrations.latestLogPath`.
+    public static let classes = ["Social-PUBP-805", "Data-PUBP-804", "Process-PUBP-730"]
+    public static let term = "2027-A"
+
+    /// The term before, 2026-B: taken off the class list when the new term's classes are added.
+    public static let previousClasses = ["Data-POGO-511", "Econ-PUBP-720", "RD-POGO-801"]
+    public static let previousTerm = "2026-B"
 }
 
 // MARK: - Stores

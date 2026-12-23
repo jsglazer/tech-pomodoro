@@ -241,6 +241,25 @@ final class AppController: ObservableObject {
         mirror.setEnabled(state.settings.mirrorEnabled, state: state, at: dateProvider.now())
         phoneTimer.setEnabled(state.settings.mirrorEnabled)
         applyMigrations()
+        moveLogToCurrentTerm()
+    }
+
+    private static let logPathLevelKey = "paper.logPathMigrationLevel"
+
+    /// Once per Mac and term: points the vault file at the new term's folder, which its Landing pages
+    /// read. Waits for a later launch if that folder isn't on this Mac yet. The old file is left as is.
+    private func moveLogToCurrentTerm() {
+        let defaults = UserDefaults.standard
+        guard defaults.integer(forKey: Self.logPathLevelKey) < PaperMigrations.latestLogPath else { return }
+        if let path = PaperMigrations.currentTermLogPath(state.settings.paperLogPath) {
+            var isDirectory: ObjCBool = false
+            let folder = (path as NSString).deletingLastPathComponent
+            guard FileManager.default.fileExists(atPath: folder, isDirectory: &isDirectory), isDirectory.boolValue else { return }
+            var settings = state.settings
+            settings.paperLogPath = path
+            update(settings: settings)
+        }
+        defaults.set(PaperMigrations.latestLogPath, forKey: Self.logPathLevelKey)
     }
 
     /// Applies any pending one-time settings migration as an ordinary edit, so it is saved and
@@ -816,7 +835,8 @@ final class AppController: ObservableObject {
     private func refreshClassMeetings() {
         let meetings = countsClassMeetings
             ? classCalendar.meetings(
-                calendarTitle: settings.paperMeetingsCalendar, classes: settings.paperClasses,
+                calendarTitle: settings.paperMeetingsCalendar,
+                classes: ClassMeetings.matchable(classes: settings.paperClasses, logged: paperSittings.map(\.className)),
                 corrections: paperCorrections, now: dateProvider.now(), calendar: calendar)
             : []
         if meetings != classMeetings { classMeetings = meetings }
